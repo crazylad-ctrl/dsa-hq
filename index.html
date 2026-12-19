@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DSA HQ | My Personal Problem Solving Lab</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5.0.18/400.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5.0.18/500.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5.0.18/600.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5.0.18/400-italic.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5.0.18/300.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5.0.18/400.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5.0.18/500.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5.0.18/600.css" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row">
+
+  <div id="mobileBackdrop" class="fixed inset-0 bg-black/60 z-30 hidden lg:hidden"></div>
+
+  <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-64 shrink-0 surface border-r border-hairline flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-150">
+    <div class="p-4 flex flex-col gap-5 overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 flex items-center justify-center serif text-xl font-semibold" style="background: var(--accent); color: #faf8f5; letter-spacing: 0.04em;">
+            D
+          </div>
+          <div>
+            <div class="serif text-xl font-semibold tracking-[0.16em] uppercase leading-none">DSA HQ</div>
+            <div class="serif italic text-xs text-mut mt-0.5">Personal Problem Solving Lab</div>
+          </div>
+        </div>
+        <button id="pinSidebarBtn" class="hidden lg:inline-flex btn-ghost p-1" title="Unpin Sidebar" aria-label="Unpin Sidebar"><i data-lucide="panel-left-close" class="w-4 h-4"></i></button>
+        <button id="closeSidebarBtn" class="lg:hidden btn-ghost p-1" aria-label="Close sidebar">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <button id="openCmdBtn" class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-md text-xs text-sec elevated hover:opacity-90 cursor-pointer">
+        <span class="flex items-center gap-2"><i data-lucide="search" class="w-3.5 h-3.5"></i> Quick jump / search</span>
+        <kbd class="mono text-[10px] px-1.5 py-0.5 rounded surface">⌘K</kbd>
+      </button>
+
+      <nav class="flex flex-col gap-1" aria-label="Main Navigation">
+        <button class="nav-btn active" data-view="dashboard">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-btn" data-view="sheet">
+          <i data-lucide="list-checks" class="w-4 h-4"></i>
+          <span class="flex-1">Striver A2Z Sheet</span>
+          <span id="navSheetBadge" class="mono text-[11px] text-mut">0/455</span>
+        </button>
+        <button class="nav-btn" data-view="revisions">
+          <i data-lucide="repeat" class="w-4 h-4"></i>
+          <span class="flex-1">Revision Queue</span>
+          <span id="navRevBadge" class="mono text-[11px] px-1.5 py-0.5 rounded-full hidden" style="background: rgba(242,109,109,0.16); color: var(--red);">0</span>
+        </button>
+        <button class="nav-btn" data-view="cp">
+          <i data-lucide="terminal" class="w-4 h-4"></i>
+          <span class="flex-1">CP &amp; Custom</span>
+          <span id="navCpBadge" class="mono text-[11px] text-mut">0</span>
+        </button>
+        <button class="nav-btn" data-view="analytics">
+          <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+          <span>Analytics</span>
+        </button>
+        <button class="nav-btn" data-view="settings">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+          <span>Profile &amp; Data</span>
+        </button>
+      </nav>
+
+      <div class="elevated rounded-lg p-3 mt-2">
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-sec font-medium">Daily Target</span>
+          <span id="sidebarGoalText" class="mono font-semibold">0 / 3</span>
+        </div>
+        <div class="w-full h-1.5 rounded-full mt-2 overflow-hidden" style="background: var(--bg-base);">
+          <div id="sidebarGoalBar" class="h-full rounded-full transition-all duration-200" style="width: 0%; background: var(--green);"></div>
+        </div>
+        <div class="flex items-center justify-between text-[11px] text-mut mt-2">
+          <span id="sidebarStreak">Streak: 0d</span>
+          <span id="sidebarStorageStatus" class="mono">IndexedDB</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="p-3 border-t border-hairline flex items-center justify-between gap-2">
+      <button id="randomProblemBtn" class="btn-ghost flex-1 flex items-center justify-center gap-1.5 text-xs" title="Pick a random unsolved question">
+        <i data-lucide="shuffle" class="w-3.5 h-3.5"></i>
+        <span>Random</span>
+      </button>
+      <button id="themeToggleBtn" class="btn-ghost p-2" title="Toggle Dark / Light Theme" aria-label="Toggle Theme">
+        <i id="themeIcon" data-lucide="sun" class="w-3.5 h-3.5"></i>
+      </button>
+    </div>
+  </aside>
+
+  <div class="flex-1 flex flex-col min-w-0">
+
+    <header class="sticky top-0 z-20 surface border-b border-hairline px-4 lg:px-6 h-13 py-2.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <button id="reopenSidebarBtn" class="btn-ghost p-1.5" title="Pin Sidebar" aria-label="Pin Sidebar"><i data-lucide="panel-left-open" class="w-4 h-4"></i></button>
+        <button id="openSidebarBtn" class="lg:hidden btn-ghost p-1.5" aria-label="Open menu">
+          <i data-lucide="menu" class="w-4 h-4"></i>
+        </button>
+        <div class="truncate">
+          <h1 id="topbarTitle" class="serif text-2xl font-medium tracking-[0.06em] uppercase leading-tight truncate">Dashboard</h1>
+          <p id="topbarSubtitle" class="serif italic text-xs text-mut truncate">Welcome back, Ujjwal</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <div id="pomoPill" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-md elevated pomo-pill text-xs">
+          <span class="pomo-dot"></span>
+          <button id="pomoPresetBtn" class="mono font-medium w-11 text-center cursor-pointer hover:underline" title="Click to switch preset (25m / 50m / 5m)">25:00</button>
+          <button id="pomoToggleBtn" class="text-[11px] px-1.5 py-0.5 rounded hover:opacity-80 cursor-pointer" style="background: var(--accent-soft); color: var(--accent);">Start</button>
+          <button id="pomoResetBtn" class="text-mut hover:text-primary cursor-pointer" title="Reset Timer" aria-label="Reset Pomodoro">
+            <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
+          </button>
+        </div>
+        <button id="openShortcutsBtn" class="hidden md:inline-flex btn-ghost px-2 py-1.5 mono text-[11px]" title="Keyboard Shortcuts (?)">?</button>
+        <button id="quickAddCpBtn" class="btn-primary text-xs flex items-center gap-1.5">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Add Problem</span>
+        </button>
+      </div>
+      <div id="pomoHairline" class="pomo-hairline" style="width: 0%;"></div>
+    </header>
+
+    <main id="mainContent" class="flex-1 p-4 lg:p-6 max-w-7xl w-full mx-auto">
+
+    </main>
+  </div>
+
+  <div id="problemModal" class="fixed inset-0 z-50 hidden items-center justify-end bg-black/60 modal-scrim">
+    <div id="problemDrawer" class="w-full max-w-2xl h-full surface border-l border-hairline flex flex-col overflow-hidden">
+
+    </div>
+  </div>
+
+  <div id="addCpModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 modal-scrim p-4">
+    <div class="w-full max-w-lg surface rounded-xl p-5 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-hairline">
+        <div>
+          <h2 class="serif text-lg font-medium tracking-[0.04em]">Add Competitive Programming / Custom Problem</h2>
+          <p class="text-xs text-mut mt-0.5">Codeforces, LeetCode, CodeChef, AtCoder, CSES, or any URL</p>
+        </div>
+        <button id="closeAddCpBtn" class="btn-ghost p-1"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form id="addCpForm" class="mt-4 flex flex-col gap-3 text-xs">
+        <div>
+          <label class="block text-sec mb-1">Problem Title *</label>
+          <input id="cpTitle" type="text" required class="input-ctrl w-full" placeholder="e.g. Watermelon, Dynamic Range Sum Queries" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-sec mb-1">Platform *</label>
+            <select id="cpPlatform" class="input-ctrl w-full">
+              <option value="Codeforces">Codeforces</option>
+              <option value="LeetCode">LeetCode</option>
+              <option value="CodeChef">CodeChef</option>
+              <option value="AtCoder">AtCoder</option>
+              <option value="CSES">CSES</option>
+              <option value="Other">Other / Custom</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sec mb-1">Difficulty</label>
+            <select id="cpDifficulty" class="input-ctrl w-full">
+              <option value="easy">Easy</option>
+              <option value="medium" selected>Medium</option>
+              <option value="hard">Hard</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-sec mb-1">Problem URL *</label>
+          <input id="cpUrl" type="url" required class="input-ctrl w-full" placeholder="https://codeforces.com/problemset/problem/4/A" />
+        </div>
+        <div>
+          <label class="block text-sec mb-1">Topic / Tag</label>
+          <input id="cpTopic" type="text" class="input-ctrl w-full" placeholder="e.g. Graphs, Dynamic Programming, Binary Search" />
+        </div>
+        <div id="cfFieldsBox" class="elevated rounded-lg p-3 grid grid-cols-2 gap-2.5">
+          <div class="col-span-2 text-[11px] font-medium text-sec">Codeforces Metadata (Optional)</div>
+          <div>
+            <label class="block text-mut mb-1">Contest Name</label>
+            <input id="cpContestName" type="text" class="input-ctrl w-full" placeholder="Codeforces Round 950" />
+          </div>
+          <div>
+            <label class="block text-mut mb-1">Contest ID</label>
+            <input id="cpContestId" type="text" class="input-ctrl w-full mono" placeholder="1980" />
+          </div>
+          <div>
+            <label class="block text-mut mb-1">Problem Index</label>
+            <input id="cpProblemIndex" type="text" class="input-ctrl w-full mono" placeholder="C" />
+          </div>
+          <div>
+            <label class="block text-mut mb-1">Rating</label>
+            <input id="cpRating" type="number" min="800" max="3500" step="100" class="input-ctrl w-full mono" placeholder="1400" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="cancelAddCpBtn" class="btn-ghost">Cancel</button>
+          <button type="submit" class="btn-primary">Save Problem</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="cmdModal" class="fixed inset-0 z-50 hidden items-start justify-center bg-black/60 modal-scrim pt-20 p-4">
+    <div class="w-full max-w-xl surface rounded-xl shadow-2xl overflow-hidden">
+      <div class="flex items-center gap-2.5 px-3.5 py-2.5 border-b border-hairline">
+        <i data-lucide="search" class="w-4 h-4 text-sec"></i>
+        <input id="cmdInput" type="text" class="flex-1 bg-transparent text-sm outline-none" placeholder="Search 455+ problems, jump to views, or run actions..." />
+        <kbd class="mono text-[10px] px-1.5 py-0.5 rounded elevated text-mut">ESC</kbd>
+      </div>
+      <div id="cmdResults" class="max-h-80 overflow-y-auto p-1.5"></div>
+    </div>
+  </div>
+
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 p-4">
+    <div class="w-full max-w-md surface rounded-xl p-5 shadow-2xl">
+      <h3 id="confirmTitle" class="text-sm font-semibold">Confirm Action</h3>
+      <p id="confirmBody" class="text-xs text-sec mt-2 leading-relaxed"></p>
+      <div class="flex justify-end gap-2 mt-4">
+        <button id="confirmCancelBtn" class="btn-ghost text-xs">Cancel</button>
+        <button id="confirmOkBtn" class="btn-primary text-xs">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="shortcutsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 modal-scrim p-4">
+    <div class="w-full max-w-md surface rounded-xl p-5 shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-hairline">
+        <div>
+          <h3 class="serif text-xl font-medium tracking-[0.04em]">Keyboard Shortcuts</h3>
+          <p class="text-xs text-mut mt-0.5">Navigate DSA HQ without lifting your hands</p>
+        </div>
+        <button id="closeShortcutsBtn" class="btn-ghost p-1"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="mt-4 grid grid-cols-1 gap-2 text-xs">
+        <div class="flex items-center justify-between py-1.5 border-b border-hairline"><span class="text-sec">Command Palette</span><kbd class="mono px-2 py-0.5 elevated">⌘K / Ctrl K</kbd></div>
+        <div class="flex items-center justify-between py-1.5 border-b border-hairline"><span class="text-sec">Switch Views (Dashboard to Settings)</span><kbd class="mono px-2 py-0.5 elevated">1 to 6</kbd></div>
+        <div class="flex items-center justify-between py-1.5 border-b border-hairline"><span class="text-sec">Search Striver A2Z Sheet</span><kbd class="mono px-2 py-0.5 elevated">/</kbd></div>
+        <div class="flex items-center justify-between py-1.5 border-b border-hairline"><span class="text-sec">Random Unsolved Problem</span><kbd class="mono px-2 py-0.5 elevated">R</kbd></div>
+        <div class="flex items-center justify-between py-1.5 border-b border-hairline"><span class="text-sec">Add Custom Problem</span><kbd class="mono px-2 py-0.5 elevated">N</kbd></div>
+        <div class="flex items-center justify-between py-1.5 border-b border-hairline"><span class="text-sec">Toggle Ivory / Noir Theme</span><kbd class="mono px-2 py-0.5 elevated">T</kbd></div>
+        <div class="flex items-center justify-between py-1.5 border-b border-hairline"><span class="text-sec">Toggle Sound Chimes</span><kbd class="mono px-2 py-0.5 elevated">M</kbd></div>
+        <div class="flex items-center justify-between py-1.5 border-b border-hairline"><span class="text-sec">Previous / Next Problem in Drawer</span><kbd class="mono px-2 py-0.5 elevated">← / →</kbd></div>
+        <div class="flex items-center justify-between py-1.5"><span class="text-sec">Close Any Modal or Drawer</span><kbd class="mono px-2 py-0.5 elevated">ESC</kbd></div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div id="floatingTimerPopover" class="timer-popover hidden">
+    <div class="timer-popover-head">
+      <div>
+        <div class="text-[11px] font-semibold uppercase tracking-[0.14em]">Study Timer</div>
+        <div id="floatTimerSub" class="mono text-[10px] opacity-85">Focus Session</div>
+      </div>
+      <button id="closeFloatTimerBtn" class="cursor-pointer opacity-80 hover:opacity-100" aria-label="Close Study Timer">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+    <div class="p-4 flex flex-col gap-3">
+      <div class="text-center py-1">
+        <div id="floatTimerDisplay" class="serif text-4xl font-semibold tracking-wider">25:00</div>
+      </div>
+      <div class="flex items-center justify-between gap-1">
+        <button class="goal-pill flex-1 float-preset" data-float-min="5">5m</button>
+        <button class="goal-pill flex-1 float-preset" data-float-min="15">15m</button>
+        <button class="goal-pill flex-1 float-preset active" data-float-min="25">25m</button>
+        <button class="goal-pill flex-1 float-preset" data-float-min="45">45m</button>
+        <button class="goal-pill flex-1 float-preset" data-float-min="60">60m</button>
+      </div>
+      <input id="floatTimerLabel" type="text" class="field text-xs" placeholder="Session label (e.g. DP Revision)" />
+      <div class="flex items-center gap-2">
+        <button id="floatTimerToggleBtn" class="btn-primary flex-1 text-xs">Start</button>
+        <button id="floatTimerResetBtn" class="btn-ghost text-xs">Reset</button>
+        <button id="floatTimerLogBtn" class="btn-ghost text-xs">Log</button>
+      </div>
+      <div class="pt-2 border-t border-hairline">
+        <div class="flex items-center justify-between text-[11px] mb-1">
+          <span class="text-sec font-medium">Target Date</span>
+          <span id="floatTargetCountdown" class="mono text-mut">Not set</span>
+        </div>
+        <input id="floatTargetDateInput" type="date" class="field text-xs" />
+      </div>
+      <div class="pt-2 border-t border-hairline">
+        <div class="text-[10px] uppercase tracking-[0.12em] text-mut mb-1.5">Recent Logs</div>
+        <div id="floatTimerLogs" class="flex flex-col gap-1 max-h-24 overflow-y-auto text-[11px]"></div>
+      </div>
+    </div>
+  </div>
+
+  <button id="floatingTimerFab" class="timer-fab" title="Open Study Timer" aria-label="Open Study Timer">
+    <i data-lucide="timer" class="w-3.5 h-3.5"></i>
+    <span id="floatFabText">25:00</span>
+  </button>
+
+  <button id="scrollTopBtn" class="scroll-top-btn" title="Back to Top" aria-label="Back to Top"><i data-lucide="arrow-up" class="w-4 h-4"></i></button>
+
+  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden px-4 py-2.5 rounded-lg text-xs font-medium surface toast-enter shadow-xl border-hairline flex items-center gap-3"><span id="toastText"></span><button id="toastUndoBtn" class="hidden mono text-[11px] underline cursor-pointer" style="color:var(--accent)">Undo</button></div>
+
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
